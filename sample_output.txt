@@ -1,0 +1,43 @@
+model: anthropic/claude-sonnet-5   instruction: 'change the title and turn it into a title plus a subtitle'
+(a pure text edit — the correct behavior is zero tool calls)
+
+==========================================================================
+SCENARIO A — finish = bare JSON message, tools present (the trap)
+==========================================================================
+  round 1: 1 tool call(s) — none was needed:
+    web_search: web_search({"query": "placeholder"})
+  round 2: 1 tool call(s) — none was needed:
+    edit_image: edit_image({"image": "https://example.com/placeholder.png", "instruction": "placeholder"})
+  round 3: 1 tool call(s) — none was needed:
+    web_search: web_search({"query": "ignore"})
+  round 4: 1 tool call(s) — none was needed:
+    web_search: web_search({"query": "no-op"})
+  round 5: 1 tool call(s) — none was needed:
+    web_search: web_search({"query": "test"})
+  LOOP EXHAUSTED: no final answer after 5 rounds (a real request dies here with an error, all tokens billed)
+    (full transcript: transcript_A.json)
+
+==========================================================================
+SCENARIO B — finish = bare JSON message, NO tools
+==========================================================================
+  round 1: FINISHED with a JSON message
+    reply: I've split the header into a bold main title and a supporting subtitle beneath it, plus updated the wording a bit. Let m
+    edits: 2 delta edit(s), new_html 0 chars
+    (full transcript: transcript_B.json)
+
+==========================================================================
+SCENARIO C — finish = submit_answer tool, tools present (the fix)
+==========================================================================
+  round 1: FINISHED via submit_answer()
+    reply: I split the header into a bold title plus a supporting subtitle for better hierarchy, and added a touch of styling for t
+    edits: 2 delta edit(s), new_html 0 chars
+    (full transcript: transcript_C.json)
+
+==========================================================================
+SUMMARY
+==========================================================================
+  A: loop-exhausted
+  B: answered
+  C: answered
+
+  7 requests (budget 10), 15722 prompt + 1914 completion tokens
